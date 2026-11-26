@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Launch: a Reel example</title>
+<style>
+  .title { position: absolute; inset: 0; display: grid; place-items: center; font: 800 64px/1.1 system-ui, sans-serif; color: #f4e7cf; text-align: center; }
+  .tag { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font: 500 24px system-ui, sans-serif; color: #c9b48f; }
+  .box { position: absolute; top: 40px; left: 0; width: 40px; height: 40px; background: #59d0a5; }
+  .card { position: absolute; inset: 60px 80px; border-radius: 18px; background: #1b1f2a; color: #e6ebf5; padding: 36px; font: 600 34px system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<script type="module">
+  // In a page rendered by the reel CLI or Orvyn Studio, the runtime is at /_reel/reel.js.
+  import { film, clip, series, tween, ease, spring, split, stagger, fade, slide, video, keys } from "/_reel/reel.js";
+
+  const f = film({ width: 640, height: 360, fps: 24, background: "#0d0f14" });
+
+  // A marker that moves 0 → 600px over the whole film, linearly (checked frame by frame).
+  f.add(clip({
+    name: "marker", for: 3, layer: 10,
+    setup: (root) => { const b = document.createElement("div"); b.className = "box"; root.append(b); return b; },
+    draw: (b, { t }) => { b.style.transform = `translateX(${tween(t, [0, 3], [0, 600])}px)`; },
+  }));
+
+  f.add(...series([
+    clip({
+      name: "title", for: 1.6, exit: fade(0.4),
+      setup: (root) => {
+        const h = Object.assign(document.createElement("div"), { className: "title" });
+        const line = document.createElement("div");
+        h.append(line);
+        root.append(h);
+        return { h, words: split(line, "Agents that earn") };
+      },
+      draw: ({ h, words }, { t }) => {
+        h.style.transform = `scale(${spring({ t, from: 0.85, to: 1, stiffness: 120, damping: 14 })})`;
+        words.forEach((w, i) => {
+          const s = t - stagger(i, 0.12);
+          w.style.opacity = String(tween(s, [0, 0.3], [0, 1]));
+          w.style.transform = `translateY(${tween(s, [0, 0.4], [24, 0], { ease: ease.outBack })}px)`;
+        });
+      },
+    }),
+    clip({
+      name: "card", for: 1.8, enter: slide("left", 0.5),
+      setup: (root) => { const c = Object.assign(document.createElement("div"), { className: "card" }); c.textContent = "Rendered frame by frame"; root.append(c); return c; },
+      draw: (c, { t }) => { c.style.opacity = String(keys(t, { 0: 0.6, 0.5: 1, 1.8: 1 })); },
+    }),
+  ], { overlap: 0.4 }));
+
+  // Picture-in-picture: a video file, frame-exact, with its sound in the mix.
+  f.add(video("clip.mp4", { name: "pip", at: 1.2, for: 1.5, layer: 5, trim: 0.5, film: f, volume: 0.5 }));
+
+  f.audio("tone.wav", { at: 0.5, volume: 0.8, fadeIn: 0.2, fadeOut: 0.5 });
+  f.captions([
+    { at: 0.2, for: 1.2, text: "Agents that earn their keep" },
+    { at: 1.6, for: 1.2, text: "Every frame, exactly on time" },
+  ]);
+
+  f.mount();
+</script>
+<style>.reel-pip { inset: auto 20px 20px auto !important; width: 192px; height: 108px; border: 2px solid #f4e7cf; }</style>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "name": "@orvyn/reel",
+  "version": "0.1.0",
+  "description": "Reel's in-page runtime: films, clips, tweens, springs, transitions, captions. Render with the `reel` CLI (Rust crate orvyn-reel).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/reel.js"
+    }
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --format=esm --platform=browser --target=es2022 --legal-comments=none --outfile=dist/reel.js",
+    "check": "tsx check.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "@types/node": "^26.6.3",
+    "typescript": "^7.0.2"
+  },
+  "packageManager": "pnpm@12.6.0",
+  "repository": "https://github.com/OrvynOS/Reel"
+}
